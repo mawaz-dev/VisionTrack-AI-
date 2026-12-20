@@ -52,3 +52,27 @@ jobs:
             artifacts/tracking.json
             docs/media/tracking-preview.png
           if-no-files-found: error
+      - name: Install FFmpeg when absent
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+      - run: python -m unittest discover -s tests -p 'test_video.py' -v
+      - run: python -m visiontrack encode-video artifacts/demo artifacts/synthetic-replay.mkv
+      - run: python -m visiontrack track-video artifacts/synthetic-replay.mkv --output artifacts/video-tracking.json
+      - run: |
+          python - <<'PY'
+          import json
+          video = json.load(open("artifacts/video-tracking.json"))
+          frames = json.load(open("artifacts/tracking.json"))
+          assert video["frames"] == frames["frames"]
+          assert video["counts"] == frames["counts"]
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visiontrack-video-replay
+          path: |
+            artifacts/synthetic-replay.mkv
+            artifacts/video-tracking.json
+          if-no-files-found: error

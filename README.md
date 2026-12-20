@@ -67,3 +67,15 @@ See [tracking assumptions and limitations](docs/tracking.md).
 
 [Preview provenance and reproduction instructions](docs/media/tracking-preview.md).
 The image is an actual output rendered from generated frames, not a mockup.
+
+## Patch 04 — Bounded offline video input and replay
+
+```sh
+python -m visiontrack encode-video artifacts/demo artifacts/synthetic-replay.mkv
+python -m visiontrack track-video artifacts/synthetic-replay.mkv --output artifacts/video-tracking.json
+```
+
+Requires FFmpeg/FFprobe. Generate a losslessly encoded local synthetic
+video and run the same pixel detector/tracker on decoded frames. The
+pipeline independently checks exact RGB round-trip and tracking parity.
+Download the playable clip from the CI artifact. [Video input limits](docs/video.md).
