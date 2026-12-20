@@ -32,12 +32,12 @@ def classify(r, g, b):
     return None
 
 
-def detect(pixels, min_area=8):
+def detect(pixels, min_area=8, *, classifier=classify):
     if len(pixels) != WIDTH * HEIGHT * 3:
         raise ValueError("Invalid RGB frame size")
     if type(min_area) is not int or not 1 <= min_area <= WIDTH * HEIGHT:
         raise ValueError("Invalid minimum component area")
-    labels = [classify(*pixels[i:i + 3]) for i in range(0, len(pixels), 3)]
+    labels = [classifier(*pixels[i:i + 3]) for i in range(0, len(pixels), 3)]
     detections = []
     for index, label in enumerate(labels):
         if label is None:
@@ -109,14 +109,16 @@ def metrics(tp, fp, fn, overlaps):
             "mean_matched_iou": round(float(sum(overlaps) / tp), 6) if tp else None}
 
 
-def evaluate(directory, min_area=8):
+def evaluate(directory, min_area=8, *, classifier=classify, transform=None, algorithm="dominant_rgb_4_connected"):
     manifest, annotations = read_verified(directory)
     root = Path(directory)
     rows = []
     totals = {label: [0, 0, 0, []] for label in PALETTE}
     for annotation in annotations:
         pixels = decode_frame((root / annotation["file"]).read_bytes())
-        detections = detect(pixels, min_area)
+        if transform is not None:
+            pixels = transform(pixels)
+        detections = detect(pixels, min_area, classifier=classifier)
         truth = annotation["objects"]
         pairs = match(detections, truth)
         for label, values in totals.items():
@@ -134,7 +136,7 @@ def evaluate(directory, min_area=8):
                                         len(truth)-len(pairs), [score for _, _, score in pairs])})
     pooled = [sum(v[i] for v in totals.values()) for i in range(3)]
     return {"schema_version": 1, "synthetic_only": True, "seed": manifest["seed"],
-            "frame_count": manifest["frames"], "algorithm": "dominant_rgb_4_connected",
+            "frame_count": manifest["frames"], "algorithm": algorithm,
             "min_area": min_area, "iou_threshold": 0.5,
             "overall": metrics(*pooled, [score for v in totals.values() for score in v[3]]),
             "by_class": {label: metrics(*v) for label, v in sorted(totals.items())},
