@@ -97,3 +97,17 @@ stress, the learned model matches 96/96 instances while the fixed
 threshold baseline matches 0/96; both match 96/96 on clean synthetic
 frames. This is not a YOLO benchmark or real-world accuracy claim.
 [Model specification and limitations](docs/model.md).
+
+## Patch 06 — Tracking identity and counting evaluation
+
+```sh
+python -m visiontrack evaluate-tracking artifacts/holdout --model artifacts/model.json --output artifacts/tracking-evaluation.json
+```
+
+Evaluate per-frame matches, FP/FN, ID switches, fragmentations, MOTA,
+global identity assignment, IDF1 and directional count errors. The
+controlled benchmark demonstrates why perfect detection does not imply
+perfect tracking: the deliberately strict centroid gate retains 96/96
+detections but creates 92 identity switches and only 0.041667 IDF1.
+The normal gate yields IDF1 1.0 on the controlled holdout.
+[Evaluation definitions, measured scenarios and limitations](docs/evaluation.md).

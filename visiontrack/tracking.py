@@ -91,7 +91,7 @@ class Tracker:
                 "cumulative_counts": dict(self.counts)}
 
 
-def track_dataset(directory, min_area=8, max_distance=16, max_missed=2, line_x=WIDTH // 2, *, classifier=classify):
+def track_dataset(directory, min_area=8, max_distance=16, max_missed=2, line_x=WIDTH // 2, *, classifier=classify, transform=None):
     manifest, annotations = read_verified(directory)
     tracker = Tracker(max_distance, max_missed, line_x)
     rows = []
@@ -99,6 +99,8 @@ def track_dataset(directory, min_area=8, max_distance=16, max_missed=2, line_x=W
     # reach the tracker. Detection operates on actual frame bytes.
     for annotation in annotations:
         pixels = decode_frame((Path(directory) / annotation["file"]).read_bytes())
+        if transform is not None:
+            pixels = transform(pixels)
         rows.append(tracker.step(annotation["frame"], detect(pixels, min_area, classifier=classifier)))
     return {"schema_version": 1, "synthetic_only": True,
             "seed": manifest["seed"], "frame_count": manifest["frames"],

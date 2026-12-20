@@ -102,3 +102,23 @@ jobs:
             artifacts/model-evaluation.json
             artifacts/video-model-tracking.json
           if-no-files-found: error
+      - run: python -m visiontrack evaluate-tracking artifacts/holdout --model artifacts/model.json --output artifacts/tracking-evaluation.json
+      - run: |
+          python - <<'PY'
+          import json
+          study = json.load(open("artifacts/tracking-evaluation.json"))
+          assert study["expected_counts"] == {"left_to_right": 2, "right_to_left": 2}
+          baseline = study["studies"]["clean_default"]["metrics"]
+          strict = study["studies"]["clean_strict_gate"]["metrics"]
+          dimmed = study["studies"]["dimmed_threshold"]["metrics"]
+          learned = study["studies"]["dimmed_learned"]["metrics"]
+          assert baseline["idf1"] == learned["idf1"] == 1.0
+          assert baseline["id_switches"] == learned["id_switches"] == 0
+          assert strict["id_switches"] == 92 and strict["idf1"] == 0.041667
+          assert dimmed["fn"] == 96 and dimmed["idf1"] == 0.0
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visiontrack-identity-evaluation
+          path: artifacts/tracking-evaluation.json
+          if-no-files-found: error
