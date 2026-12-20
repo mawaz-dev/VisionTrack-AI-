@@ -21,3 +21,19 @@ An experimental computer vision and video analytics project for detecting, track
 15. Audited source distribution.
 
 The project is a research prototype, not a production monitoring or safety system.
+
+## Patch 01 — Reproducible synthetic data
+
+Python 3.12, standard library only:
+
+```sh
+python -m unittest discover -s tests -v
+python -m visiontrack generate artifacts/demo --seed 2026 --frames 48
+python -m visiontrack verify artifacts/demo
+```
+
+Generate into a fresh directory. Each scene contains four moving
+non-person geometric objects and exact ground truth. The manifest and
+all frame bytes are independently replayed from the seed, with SHA-256
+evidence. See [dataset contract](docs/dataset.md) and
+[development progress](docs/progress.md).
