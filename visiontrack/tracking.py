@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from visiontrack.dataset import WIDTH, HEIGHT, decode_frame, read_verified
-from visiontrack.detection import Detection, detect
+from visiontrack.detection import Detection, detect, classify
 
 
 def center2(box):
@@ -91,7 +91,7 @@ class Tracker:
                 "cumulative_counts": dict(self.counts)}
 
 
-def track_dataset(directory, min_area=8, max_distance=16, max_missed=2, line_x=WIDTH // 2):
+def track_dataset(directory, min_area=8, max_distance=16, max_missed=2, line_x=WIDTH // 2, *, classifier=classify):
     manifest, annotations = read_verified(directory)
     tracker = Tracker(max_distance, max_missed, line_x)
     rows = []
@@ -99,7 +99,7 @@ def track_dataset(directory, min_area=8, max_distance=16, max_missed=2, line_x=W
     # reach the tracker. Detection operates on actual frame bytes.
     for annotation in annotations:
         pixels = decode_frame((Path(directory) / annotation["file"]).read_bytes())
-        rows.append(tracker.step(annotation["frame"], detect(pixels, min_area)))
+        rows.append(tracker.step(annotation["frame"], detect(pixels, min_area, classifier=classifier)))
     return {"schema_version": 1, "synthetic_only": True,
             "seed": manifest["seed"], "frame_count": manifest["frames"],
             "algorithm": "class_aware_greedy_nearest_centroid",

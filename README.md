@@ -79,3 +79,21 @@ Requires FFmpeg/FFprobe. Generate a losslessly encoded local synthetic
 video and run the same pixel detector/tracker on decoded frames. The
 pipeline independently checks exact RGB round-trip and tracking parity.
 Download the playable clip from the CI artifact. [Video input limits](docs/video.md).
+
+## Patch 05 — Learned RGB model and held-out evaluation
+
+```sh
+python -m visiontrack generate artifacts/train --seed 2026 --frames 12
+python -m visiontrack generate artifacts/holdout --seed 2027 --frames 24
+python -m visiontrack train-model artifacts/train artifacts/model.json
+python -m visiontrack evaluate-model artifacts/holdout artifacts/model.json --output artifacts/model-evaluation.json
+python -m visiontrack track artifacts/holdout --model artifacts/model.json
+```
+
+Train and serialize a lightweight supervised nearest-centroid model,
+evaluate on a different synthetic seed, and optionally use the trained
+model in both dataset and video tracking. On the known 60% brightness
+stress, the learned model matches 96/96 instances while the fixed
+threshold baseline matches 0/96; both match 96/96 on clean synthetic
+frames. This is not a YOLO benchmark or real-world accuracy claim.
+[Model specification and limitations](docs/model.md).

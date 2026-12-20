@@ -34,6 +34,16 @@ def main(argv=None):
     video.add_argument("--max-missed", type=int, default=2)
     video.add_argument("--line-x", type=int, default=64)
     video.add_argument("--output", help="Write report to a fresh JSON file")
+    for command in (tracking, video):
+        command.add_argument("--model", help="Optional trained RGB JSON model")
+    train = commands.add_parser("train-model", help="Fit a supervised RGB centroid classifier")
+    train.add_argument("directory")
+    train.add_argument("model")
+    held = commands.add_parser("evaluate-model", help="Compare fixed and learned detectors on held-out seed")
+    held.add_argument("directory")
+    held.add_argument("model")
+    held.add_argument("--min-area", type=int, default=8)
+    held.add_argument("--output", help="Write evaluation to a fresh JSON file")
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
@@ -43,18 +53,34 @@ def main(argv=None):
         elif args.command == "encode-video":
             from visiontrack.video import encode_video
             result = encode_video(args.directory, args.video)
+        elif args.command == "train-model":
+            from visiontrack.model import write_model
+            result = write_model(args.directory, args.model)
         else:
-            if args.command == "detect":
+            if args.command == "evaluate-model":
+                from visiontrack.model import evaluate_holdout, read_model
+                result = evaluate_holdout(args.directory, read_model(args.model), args.min_area)
+            elif args.command == "detect":
                 from visiontrack.detection import evaluate
                 result = evaluate(args.directory, args.min_area)
-            elif args.command == "track-video":
-                from visiontrack.video import track_video
-                result = track_video(args.video, args.min_area, args.max_distance,
-                                     args.max_missed, args.line_x)
             else:
-                from visiontrack.tracking import track_dataset
-                result = track_dataset(args.directory, args.min_area, args.max_distance,
-                                       args.max_missed, args.line_x)
+                options = {}
+                model = None
+                if args.model:
+                    from visiontrack.model import classifier, read_model
+                    model = read_model(args.model)
+                    options["classifier"] = classifier(model)
+                if args.command == "track-video":
+                    from visiontrack.video import track_video
+                    result = track_video(args.video, args.min_area, args.max_distance,
+                                         args.max_missed, args.line_x, **options)
+                else:
+                    from visiontrack.tracking import track_dataset
+                    result = track_dataset(args.directory, args.min_area, args.max_distance,
+                                           args.max_missed, args.line_x, **options)
+                if model:
+                    result["detector"] = {"algorithm": model["model"]["algorithm"],
+                                          "model_sha256": model["sha256"]}
             if args.output:
                 with Path(args.output).open("x", encoding="utf-8", newline="\n") as stream:
                     stream.write(json.dumps(result, indent=2, sort_keys=True) + "\n")

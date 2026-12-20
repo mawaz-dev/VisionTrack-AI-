@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 from visiontrack.dataset import WIDTH, HEIGHT, FPS, MAX_FRAMES, decode_frame, read_verified
-from visiontrack.detection import detect
+from visiontrack.detection import detect, classify
 from visiontrack.tracking import Tracker
 
 FRAME_BYTES = WIDTH * HEIGHT * 3
@@ -108,11 +108,11 @@ def encode_video(directory, output):
     return metadata
 
 
-def track_video(path, min_area=8, max_distance=16, max_missed=2, line_x=WIDTH // 2):
+def track_video(path, min_area=8, max_distance=16, max_missed=2, line_x=WIDTH // 2, *, classifier=classify):
     """Use frame pixels, not synthetic annotation files, to obtain observed tracks."""
     metadata, frames = decode_video(path)
     tracker = Tracker(max_distance, max_missed, line_x)
-    rows = [tracker.step(index, detect(pixels, min_area)) for index, pixels in enumerate(frames)]
+    rows = [tracker.step(index, detect(pixels, min_area, classifier=classifier)) for index, pixels in enumerate(frames)]
     return {"schema_version": 1, "video": metadata, "source": "offline_local_video",
             "algorithm": "class_aware_greedy_nearest_centroid",
             "parameters": {"min_area": min_area, "max_distance": max_distance,

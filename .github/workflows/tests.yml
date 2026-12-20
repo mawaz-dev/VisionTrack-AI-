@@ -76,3 +76,29 @@ jobs:
             artifacts/synthetic-replay.mkv
             artifacts/video-tracking.json
           if-no-files-found: error
+      - run: python -m visiontrack generate artifacts/train --seed 2026 --frames 12
+      - run: python -m visiontrack generate artifacts/holdout --seed 2027 --frames 24
+      - run: python -m visiontrack train-model artifacts/train artifacts/model.json
+      - run: python -m visiontrack evaluate-model artifacts/holdout artifacts/model.json --output artifacts/model-evaluation.json
+      - run: python -m visiontrack track-video artifacts/synthetic-replay.mkv --model artifacts/model.json --output artifacts/video-model-tracking.json
+      - run: |
+          python - <<'PY'
+          import json
+          result = json.load(open("artifacts/model-evaluation.json"))
+          assert result["training_seed"] != result["holdout_seed"]
+          for case in ("clean", "dimmed"):
+              learned = result["studies"][case]["learned"]["overall"]
+              assert (learned["tp"], learned["fp"], learned["fn"]) == (96, 0, 0)
+          assert result["studies"]["dimmed"]["threshold"]["overall"]["tp"] == 0
+          raw = json.load(open("artifacts/video-tracking.json"))
+          learned = json.load(open("artifacts/video-model-tracking.json"))
+          assert raw["frames"] == learned["frames"]
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visiontrack-trained-model
+          path: |
+            artifacts/model.json
+            artifacts/model-evaluation.json
+            artifacts/video-model-tracking.json
+          if-no-files-found: error
