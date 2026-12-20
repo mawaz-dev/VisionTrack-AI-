@@ -7,4 +7,5 @@
 - Patch 03: deterministic geometric tracking, persistent object IDs, missed-frame expiry, directional crossing events, runnable CLI, regression tests and actual annotated preview.
 - Patch 04: lossless FFV1 video encoder, bounded offline FFmpeg decoding, pixel and tracking parity checks, playable CI artifact.
 - Patch 05: learned RGB centroid classifier, safe canonical model format, disjoint-seed brightness stress evaluation, optional model-backed dataset and video tracking.
-- Next: formal identity and tracking evaluation.
+- Patch 06: class-aware frame matching, global identity assignment, ID switches, fragmentations, MOTA and IDF1, independent crossing count reconciliation and stress-scenario benchmark.
+- Next: SQLite event and metric storage.

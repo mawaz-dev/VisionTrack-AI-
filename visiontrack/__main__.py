@@ -44,6 +44,11 @@ def main(argv=None):
     held.add_argument("model")
     held.add_argument("--min-area", type=int, default=8)
     held.add_argument("--output", help="Write evaluation to a fresh JSON file")
+    score = commands.add_parser("evaluate-tracking", help="Compare track identities, count errors and stress cases")
+    score.add_argument("directory")
+    score.add_argument("--model", help="Optional trained model from a different seed")
+    score.add_argument("--line-x", type=int, default=64)
+    score.add_argument("--output", help="Write evaluation to a fresh JSON file")
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
@@ -60,6 +65,10 @@ def main(argv=None):
             if args.command == "evaluate-model":
                 from visiontrack.model import evaluate_holdout, read_model
                 result = evaluate_holdout(args.directory, read_model(args.model), args.min_area)
+            elif args.command == "evaluate-tracking":
+                from visiontrack.evaluation import evaluate_tracking
+                from visiontrack.model import read_model
+                result = evaluate_tracking(args.directory, read_model(args.model) if args.model else None, args.line_x)
             elif args.command == "detect":
                 from visiontrack.detection import evaluate
                 result = evaluate(args.directory, args.min_area)
