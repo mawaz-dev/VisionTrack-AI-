@@ -22,3 +22,17 @@ jobs:
           name: visiontrack-synthetic-dataset
           path: artifacts/demo/
           if-no-files-found: error
+      - run: python -m visiontrack detect artifacts/demo --output artifacts/detection.json
+      - run: |
+          python - <<'PY'
+          import json
+          data = json.load(open("artifacts/detection.json"))
+          assert data["overall"]["tp"] == 192
+          assert data["overall"]["fp"] == data["overall"]["fn"] == 0
+          assert data["overall"]["mean_matched_iou"] == 1.0
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visiontrack-detection-study
+          path: artifacts/detection.json
+          if-no-files-found: error
