@@ -17,6 +17,13 @@ def main(argv=None):
     detection.add_argument("directory")
     detection.add_argument("--min-area", type=int, default=8)
     detection.add_argument("--output", help="Write report to a fresh JSON file")
+    tracking = commands.add_parser("track", help="Track detected objects and count observed crossings")
+    tracking.add_argument("directory")
+    tracking.add_argument("--min-area", type=int, default=8)
+    tracking.add_argument("--max-distance", type=int, default=16)
+    tracking.add_argument("--max-missed", type=int, default=2)
+    tracking.add_argument("--line-x", type=int, default=64)
+    tracking.add_argument("--output", help="Write report to a fresh JSON file")
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
@@ -24,8 +31,13 @@ def main(argv=None):
         elif args.command == "verify":
             result, _ = read_verified(args.directory)
         else:
-            from visiontrack.detection import evaluate
-            result = evaluate(args.directory, args.min_area)
+            if args.command == "detect":
+                from visiontrack.detection import evaluate
+                result = evaluate(args.directory, args.min_area)
+            else:
+                from visiontrack.tracking import track_dataset
+                result = track_dataset(args.directory, args.min_area, args.max_distance,
+                                       args.max_missed, args.line_x)
             if args.output:
                 with Path(args.output).open("x", encoding="utf-8", newline="\n") as stream:
                     stream.write(json.dumps(result, indent=2, sort_keys=True) + "\n")

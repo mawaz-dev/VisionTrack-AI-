@@ -51,3 +51,19 @@ and per-frame evidence. On the default synthetic 48-frame scene,
 192/192 visible instances are matched with IoU 1.0. This measured result
 is specific to idealized, separated color rectangles, not unseen real
 images. See [detection method and limitations](docs/detection.md).
+
+## Patch 03 — Temporal tracking and directional counting
+
+```sh
+python -m visiontrack track artifacts/demo --output artifacts/tracking.json
+```
+
+Same-class centroid association assigns persistent IDs, tolerates bounded
+misses and records observed line-crossing events. The default controlled
+demo yields four persistent tracks and two crossings in each direction.
+See [tracking assumptions and limitations](docs/tracking.md).
+
+![Actual four-frame tracking replay with computed IDs and cumulative line counts](docs/media/tracking-preview.png)
+
+[Preview provenance and reproduction instructions](docs/media/tracking-preview.md).
+The image is an actual output rendered from generated frames, not a mockup.
