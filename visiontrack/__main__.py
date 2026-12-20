@@ -1,5 +1,6 @@
 import argparse
 import json
+from pathlib import Path
 from visiontrack.dataset import export_dataset, read_verified
 
 
@@ -12,12 +13,22 @@ def main(argv=None):
     gen.add_argument("--frames", type=int, default=48)
     verify = commands.add_parser("verify")
     verify.add_argument("directory")
+    detection = commands.add_parser("detect", help="Detect objects and evaluate against synthetic truth")
+    detection.add_argument("directory")
+    detection.add_argument("--min-area", type=int, default=8)
+    detection.add_argument("--output", help="Write report to a fresh JSON file")
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
             result = export_dataset(args.directory, args.seed, args.frames)
-        else:
+        elif args.command == "verify":
             result, _ = read_verified(args.directory)
+        else:
+            from visiontrack.detection import evaluate
+            result = evaluate(args.directory, args.min_area)
+            if args.output:
+                with Path(args.output).open("x", encoding="utf-8", newline="\n") as stream:
+                    stream.write(json.dumps(result, indent=2, sort_keys=True) + "\n")
         print(json.dumps(result, indent=2, sort_keys=True))
     except (ValueError, OSError) as exc:
         parser.error(str(exc))

@@ -37,3 +37,17 @@ non-person geometric objects and exact ground truth. The manifest and
 all frame bytes are independently replayed from the seed, with SHA-256
 evidence. See [dataset contract](docs/dataset.md) and
 [development progress](docs/progress.md).
+
+## Patch 02 — Pixel-driven detection and evaluation
+
+```sh
+python -m visiontrack detect artifacts/demo --output artifacts/detection.json
+```
+
+The detector uses dominant-channel RGB classification and 4-connected
+components without using ground-truth IDs. The evaluator performs
+class-aware one-to-one IoU matching and reports precision, recall, F1,
+and per-frame evidence. On the default synthetic 48-frame scene,
+192/192 visible instances are matched with IoU 1.0. This measured result
+is specific to idealized, separated color rectangles, not unseen real
+images. See [detection method and limitations](docs/detection.md).
