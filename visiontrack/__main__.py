@@ -24,16 +24,33 @@ def main(argv=None):
     tracking.add_argument("--max-missed", type=int, default=2)
     tracking.add_argument("--line-x", type=int, default=64)
     tracking.add_argument("--output", help="Write report to a fresh JSON file")
+    encode = commands.add_parser("encode-video", help="Encode verified synthetic frames losslessly")
+    encode.add_argument("directory")
+    encode.add_argument("video")
+    video = commands.add_parser("track-video", help="Detect and track a bounded offline video")
+    video.add_argument("video")
+    video.add_argument("--min-area", type=int, default=8)
+    video.add_argument("--max-distance", type=int, default=16)
+    video.add_argument("--max-missed", type=int, default=2)
+    video.add_argument("--line-x", type=int, default=64)
+    video.add_argument("--output", help="Write report to a fresh JSON file")
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
             result = export_dataset(args.directory, args.seed, args.frames)
         elif args.command == "verify":
             result, _ = read_verified(args.directory)
+        elif args.command == "encode-video":
+            from visiontrack.video import encode_video
+            result = encode_video(args.directory, args.video)
         else:
             if args.command == "detect":
                 from visiontrack.detection import evaluate
                 result = evaluate(args.directory, args.min_area)
+            elif args.command == "track-video":
+                from visiontrack.video import track_video
+                result = track_video(args.video, args.min_area, args.max_distance,
+                                     args.max_missed, args.line_x)
             else:
                 from visiontrack.tracking import track_dataset
                 result = track_dataset(args.directory, args.min_area, args.max_distance,
