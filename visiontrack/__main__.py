@@ -72,10 +72,23 @@ def main(argv=None):
     bench.add_argument("--min-area", type=int, default=8)
     bench.add_argument("--repeats", type=int, default=3)
     bench.add_argument("--output", help="Write benchmark to a fresh JSON file")
+    demo = commands.add_parser("demo", help="Build and verify a complete synthetic experiment bundle")
+    demo.add_argument("directory")
+    demo.add_argument("--seed", type=int, default=2026)
+    demo.add_argument("--frames", type=int, default=48)
+    demo.add_argument("--skip-native", action="store_true", help="Omit the optional C++ benchmark")
+    verify_demo = commands.add_parser("verify-demo", help="Verify a generated demo bundle's hashes")
+    verify_demo.add_argument("directory")
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
             result = export_dataset(args.directory, args.seed, args.frames)
+        elif args.command == "demo":
+            from visiontrack.demo import build_demo
+            result = build_demo(args.directory, args.seed, args.frames, include_native=not args.skip_native)
+        elif args.command == "verify-demo":
+            from visiontrack.demo import verify_demo
+            result = verify_demo(args.directory)
         elif args.command == "verify":
             result, _ = read_verified(args.directory)
         elif args.command == "encode-video":
