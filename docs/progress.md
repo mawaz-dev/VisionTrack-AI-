@@ -8,4 +8,5 @@
 - Patch 04: lossless FFV1 video encoder, bounded offline FFmpeg decoding, pixel and tracking parity checks, playable CI artifact.
 - Patch 05: learned RGB centroid classifier, safe canonical model format, disjoint-seed brightness stress evaluation, optional model-backed dataset and video tracking.
 - Patch 06: class-aware frame matching, global identity assignment, ID switches, fragmentations, MOTA and IDF1, independent crossing count reconciliation and stress-scenario benchmark.
-- Next: SQLite event and metric storage.
+- Patch 07: transactional, idempotent SQLite persistence for verified synthetic experiments, frames, events and identity metrics.
+- Next: analytics API.
