@@ -67,6 +67,11 @@ def main(argv=None):
     zones.add_argument("--max-distance", type=int, default=16)
     zones.add_argument("--max-missed", type=int, default=2)
     zones.add_argument("--output", help="Write zone report to a fresh JSON file")
+    bench = commands.add_parser("benchmark-cpp", help="Verify and benchmark the C++17 detector")
+    bench.add_argument("directory")
+    bench.add_argument("--min-area", type=int, default=8)
+    bench.add_argument("--repeats", type=int, default=3)
+    bench.add_argument("--output", help="Write benchmark to a fresh JSON file")
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
@@ -99,7 +104,10 @@ def main(argv=None):
             from visiontrack.model import write_model
             result = write_model(args.directory, args.model)
         else:
-            if args.command == "analyze-zones":
+            if args.command == "benchmark-cpp":
+                from visiontrack.benchmark import benchmark
+                result = benchmark(args.directory, args.min_area, args.repeats)
+            elif args.command == "analyze-zones":
                 from visiontrack.zones import analyze_zones, parse_zones
                 result = analyze_zones(args.directory, parse_zones(args.zone), min_area=args.min_area,
                                        max_distance=args.max_distance, max_missed=args.max_missed)
