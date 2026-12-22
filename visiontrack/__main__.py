@@ -60,6 +60,7 @@ def main(argv=None):
     api = commands.add_parser("serve", help="Serve read-only analytics on local loopback")
     api.add_argument("database")
     api.add_argument("--port", type=int, default=8765)
+    api.add_argument("--container", action="store_true", help="Bind within an isolated container; publish only to host loopback")
     zones = commands.add_parser("analyze-zones", help="Evaluate occupancy and observed zone visits")
     zones.add_argument("directory")
     zones.add_argument("--zone", nargs=5, action="append", metavar=("NAME", "X1", "Y1", "X2", "Y2"))
@@ -98,7 +99,7 @@ def main(argv=None):
             import sqlite3
             from visiontrack.api import serve
             try:
-                serve(args.database, args.port)
+                serve(args.database, args.port, container=args.container)
             except sqlite3.Error as exc:
                 raise ValueError("Could not open experiment database") from exc
             return
