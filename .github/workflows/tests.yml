@@ -122,3 +122,16 @@ jobs:
           name: visiontrack-identity-evaluation
           path: artifacts/tracking-evaluation.json
           if-no-files-found: error
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d
+      - run: python3 scripts/container_smoke.py
+      - name: Confirm container security controls
+        run: |
+          test "$(docker compose exec -T dashboard id -u)" = 10001
+          docker compose exec -T dashboard python -c "import pathlib; assert pathlib.Path('/sample/experiments.sqlite').is_file()"
+      - if: always()
+        run: docker compose logs && docker compose down -v

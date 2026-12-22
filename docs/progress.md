@@ -14,4 +14,5 @@
 - Patch 10: half-open zone membership, class occupancy, observed entries and exits, censored visits, truth reconciliation and stress tests.
 - Patch 11: independent C++17 detector, exact component parity, bounded raw inputs and reproducible in-memory timing study.
 - Patch 12: end-to-end synthetic experiment bundle, verified video parity, persisted experiments, native benchmark, real annotated PNG/MP4, and SHA-256 inventory verification.
-- Next: container deployment.
+- Patch 13: local restricted container deployment, built-in sample runs, health check, HTTP smoke and explicit binding regression test.
+- Next: reproducible research report.

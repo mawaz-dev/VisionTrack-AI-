@@ -184,3 +184,15 @@ Use `--skip-native` if no C++17 compiler is installed.
 
 [Watch the generated 4-second annotated demo (MP4)](docs/media/demo-replay.mp4) ·
 [Reproduction guide and media provenance](docs/demo.md).
+
+## Patch 13 — Local container deployment
+
+```sh
+docker compose up --build -d
+python scripts/container_smoke.py
+docker compose down
+```
+
+A non-root read-only service publishes the sample dashboard only to
+http://127.0.0.1:8765/ and includes two reproducible synthetic runs.
+[Deployment, security boundaries and smoke test](docs/deployment.md).

@@ -1,4 +1,4 @@
-"""Read-only, loopback-only HTTP API for a trusted synthetic experiment database."""
+"""Read-only, local-by-default HTTP API for a trusted synthetic experiment database."""
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 from pathlib import Path
@@ -113,19 +113,21 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-def create_server(path, port=8765):
+def create_server(path, port=8765, *, container=False):
+    if type(container) is not bool:
+        raise ValueError("Invalid container binding option")
     if type(port) is not int or not 0 <= port <= 65535:
         raise ValueError("Invalid TCP port")
     path = Path(path).resolve()
     with database(path, readonly=True) as db:
         db.execute("SELECT id FROM runs LIMIT 1").fetchall()
-    server = HTTPServer(("127.0.0.1", port), Handler)
+    server = HTTPServer(("0.0.0.0" if container else "127.0.0.1", port), Handler)
     server.db_path = path
     return server
 
 
-def serve(path, port=8765):
-    with create_server(path, port) as server:
+def serve(path, port=8765, *, container=False):
+    with create_server(path, port, container=container) as server:
         print(f"VisionTrack local analytics: http://127.0.0.1:{server.server_port}/", flush=True)
         try:
             server.serve_forever()
