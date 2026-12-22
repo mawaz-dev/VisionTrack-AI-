@@ -134,3 +134,12 @@ curl http://127.0.0.1:8765/api/runs
 Browse run summaries, detailed frame and crossing evidence and scalar metrics
 through a bounded, read-only JSON API on the local machine.
 [API contract](docs/api.md).
+
+## Patch 09 — Interactive experiment dashboard
+
+Open **http://127.0.0.1:8765/** while the local server is running. Select
+or page through recorded runs, inspect identity accuracy and directional
+count errors, view the cumulative crossing chart and exact frame/event tables,
+or export the selected run's events as CSV. The responsive UI uses plain
+HTML, CSS, JavaScript and Canvas without external dependencies.
+[Dashboard guide](docs/dashboard.md).
