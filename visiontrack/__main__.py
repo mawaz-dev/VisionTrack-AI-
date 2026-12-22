@@ -80,6 +80,11 @@ def main(argv=None):
     demo.add_argument("--skip-native", action="store_true", help="Omit the optional C++ benchmark")
     verify_demo = commands.add_parser("verify-demo", help="Verify a generated demo bundle's hashes")
     verify_demo.add_argument("directory")
+    study = commands.add_parser("research", help="Run a matched synthetic brightness ablation")
+    study.add_argument("directory", help="Fresh output directory")
+    study.add_argument("--seeds", type=int, nargs="+", default=[2027, 2028, 2029])
+    study.add_argument("--gains", type=int, nargs="+", default=[40, 60, 80, 100])
+    study.add_argument("--frames", type=int, default=24)
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
@@ -87,6 +92,9 @@ def main(argv=None):
         elif args.command == "demo":
             from visiontrack.demo import build_demo
             result = build_demo(args.directory, args.seed, args.frames, include_native=not args.skip_native)
+        elif args.command == "research":
+            from visiontrack.research import save_study
+            result = save_study(args.directory, args.seeds, args.gains, args.frames)
         elif args.command == "verify-demo":
             from visiontrack.demo import verify_demo
             result = verify_demo(args.directory)

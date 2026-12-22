@@ -135,3 +135,18 @@ jobs:
           docker compose exec -T dashboard python -c "import pathlib; assert pathlib.Path('/sample/experiments.sqlite').is_file()"
       - if: always()
         run: docker compose logs && docker compose down -v
+  research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m visiontrack research artifacts/research
+      - run: cmp docs/research-results.json artifacts/research/results.json && cmp docs/research-results.md artifacts/research/results.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visiontrack-matched-research
+          path: artifacts/research/
+          if-no-files-found: error

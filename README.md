@@ -196,3 +196,14 @@ docker compose down
 A non-root read-only service publishes the sample dashboard only to
 http://127.0.0.1:8765/ and includes two reproducible synthetic runs.
 [Deployment, security boundaries and smoke test](docs/deployment.md).
+
+## Patch 14 — Reproducible research study
+
+```sh
+python -m visiontrack research artifacts/research
+```
+
+Compare the fixed and learned detectors across three held-out scene seeds
+and four brightness levels. Pooled F1, IDF1, MOTA and crossing count error
+are backed by per-sequence counts and dataset/model hashes.
+[Methodology](docs/research.md) · [Measured results](docs/research-results.md).
