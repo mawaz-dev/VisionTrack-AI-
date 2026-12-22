@@ -122,3 +122,15 @@ python -m visiontrack record-run artifacts/holdout artifacts/visiontrack.sqlite 
 Store verified synthetic runs, frame-level counts, observed crossing events and
 identity metrics transactionally. Repeating identical evidence is idempotent.
 [Storage contract](docs/storage.md).
+
+## Patch 08 — Local analytics API
+
+```sh
+python -m visiontrack serve artifacts/visiontrack.sqlite --port 8765
+# In a second terminal:
+curl http://127.0.0.1:8765/api/runs
+```
+
+Browse run summaries, detailed frame and crossing evidence and scalar metrics
+through a bounded, read-only JSON API on the local machine.
+[API contract](docs/api.md).

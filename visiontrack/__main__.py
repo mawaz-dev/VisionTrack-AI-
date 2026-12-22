@@ -57,6 +57,9 @@ def main(argv=None):
     record.add_argument("--max-distance", type=int, default=16)
     record.add_argument("--max-missed", type=int, default=2)
     record.add_argument("--line-x", type=int, default=64)
+    api = commands.add_parser("serve", help="Serve read-only analytics on local loopback")
+    api.add_argument("database")
+    api.add_argument("--port", type=int, default=8765)
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
@@ -66,6 +69,14 @@ def main(argv=None):
         elif args.command == "encode-video":
             from visiontrack.video import encode_video
             result = encode_video(args.directory, args.video)
+        elif args.command == "serve":
+            import sqlite3
+            from visiontrack.api import serve
+            try:
+                serve(args.database, args.port)
+            except sqlite3.Error as exc:
+                raise ValueError("Could not open experiment database") from exc
+            return
         elif args.command == "record-run":
             import sqlite3
             from visiontrack.storage import record_run
