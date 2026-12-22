@@ -8,6 +8,11 @@ from urllib.parse import parse_qs, urlsplit
 
 from visiontrack.storage import database, list_runs, run_details
 
+WEB = Path(__file__).resolve().parent / "web"
+ASSETS = {"/": ("index.html", "text/html; charset=utf-8"),
+          "/assets/dashboard.css": ("dashboard.css", "text/css; charset=utf-8"),
+          "/assets/dashboard.js": ("dashboard.js", "text/javascript; charset=utf-8")}
+
 RUN_PATH = re.compile(r"/api/runs/([0-9a-f]{64})\Z")
 
 
@@ -70,6 +75,25 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
             self.reply(400, {"error": "Use the local IP and server port"}, head=head)
             return
+        if self.path in ASSETS:
+            filename, content_type = ASSETS[self.path]
+            try:
+                body = (WEB / filename).read_bytes()
+            except OSError:
+                self.reply(503, {"error": "Dashboard assets unavailable"}, head=head)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Security-Policy",
+                             "default-src 'none'; script-src 'self'; style-src 'self'; "
+                             "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+            self.end_headers()
+            if not head:
+                self.wfile.write(body)
+            return
         status, value = route(self.server.db_path, self.path)
         self.reply(status, value, head=head)
 
@@ -102,7 +126,7 @@ def create_server(path, port=8765):
 
 def serve(path, port=8765):
     with create_server(path, port) as server:
-        print(f"VisionTrack local analytics: http://127.0.0.1:{server.server_port}/api/runs", flush=True)
+        print(f"VisionTrack local analytics: http://127.0.0.1:{server.server_port}/", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

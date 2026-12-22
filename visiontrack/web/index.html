@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>VisionTrack · Experiment analytics</title>
+  <link rel="stylesheet" href="/assets/dashboard.css">
+  <script defer src="/assets/dashboard.js"></script>
+</head>
+<body>
+  <header class="top"><div class="brand"><span class="mark" aria-hidden="true">VT</span><div>VisionTrack <small>Experiment analytics</small></div></div><span class="tag">Synthetic datasets only</span></header>
+  <main>
+    <div class="intro"><div><h1>Experiment overview</h1><p>Compare tracking evidence from recorded synthetic runs.</p></div><button id="refresh" type="button">Refresh runs</button></div>
+    <section class="panel selector" aria-labelledby="run-heading">
+      <div><h2 id="run-heading">Run selection</h2><p id="page-status" class="muted"></p></div>
+      <div class="controls"><label for="run">Recorded run</label><select id="run" disabled><option>Loading runs…</option></select><div class="paging"><button id="prev" disabled>Previous</button><button id="next" disabled>Next</button></div></div>
+    </section>
+    <p id="status" role="status" aria-live="polite">Connecting to the local experiment database…</p>
+    <section id="experiment" hidden>
+      <div class="summary"><div><h2 id="run-title">Run</h2><p id="run-meta" class="muted"></p></div><span id="run-id" class="digest"></span></div>
+      <div class="metrics">
+        <article class="metric"><h3>IDF1</h3><strong id="idf1">—</strong><p>Global identity consistency</p></article>
+        <article class="metric"><h3>MOTA</h3><strong id="mota">—</strong><p>Tracking accuracy</p></article>
+        <article class="metric"><h3>ID switches</h3><strong id="switches">—</strong><p>Changed identity assignments</p></article>
+        <article class="metric"><h3>Observed crossings</h3><strong id="crossings">—</strong><p>Both directions combined</p></article>
+      </div>
+      <div class="charts">
+        <article class="panel chart-panel"><h2>Cumulative crossings</h2><p class="muted">Frame-by-frame observed count</p><div class="legend"><span><i class="cyan"></i> Left to right</span><span><i class="orange"></i> Right to left</span></div><canvas id="chart" role="img" aria-label="Cumulative observed directional crossing counts. Exact values are in the frame table below."></canvas></article>
+        <article class="panel compare"><h2>Count reconciliation</h2><p class="muted">Observed vs synthetic ground truth</p><div id="comparison"></div><dl id="evidence"></dl></article>
+      </div>
+      <div class="panel table-panel"><div class="section-title"><h2>Crossing events</h2><button id="export" type="button">Export CSV</button></div><div class="scroll"><table><thead><tr><th>Frame</th><th>Track ID</th><th>Object class</th><th>Direction</th></tr></thead><tbody id="events"></tbody></table></div></div>
+      <details class="panel"><summary>Frame evidence</summary><div class="scroll"><table><thead><tr><th>Frame</th><th>Visible tracks</th><th>Left → right</th><th>Right → left</th></tr></thead><tbody id="frames"></tbody></table></div></details>
+    </section>
+    <footer>Local, read-only research prototype. Metrics describe controlled synthetic scenes, not real-world performance.</footer>
+  </main>
+</body>
+</html>

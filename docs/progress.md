@@ -10,4 +10,5 @@
 - Patch 06: class-aware frame matching, global identity assignment, ID switches, fragmentations, MOTA and IDF1, independent crossing count reconciliation and stress-scenario benchmark.
 - Patch 07: transactional, idempotent SQLite persistence for verified synthetic experiments, frames, events and identity metrics.
 - Patch 08: bounded read-only loopback JSON API with paginated summaries and detailed experiment evidence, validated requests and HTTP tests.
-- Next: interactive dashboard.
+- Patch 09: responsive browser dashboard with paged run selection, identity KPIs, cumulative count chart, truth reconciliation, frame and event tables and CSV export.
+- Next: zone and count analytics.
