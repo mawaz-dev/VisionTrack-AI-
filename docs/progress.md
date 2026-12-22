@@ -9,4 +9,5 @@
 - Patch 05: learned RGB centroid classifier, safe canonical model format, disjoint-seed brightness stress evaluation, optional model-backed dataset and video tracking.
 - Patch 06: class-aware frame matching, global identity assignment, ID switches, fragmentations, MOTA and IDF1, independent crossing count reconciliation and stress-scenario benchmark.
 - Patch 07: transactional, idempotent SQLite persistence for verified synthetic experiments, frames, events and identity metrics.
-- Next: analytics API.
+- Patch 08: bounded read-only loopback JSON API with paginated summaries and detailed experiment evidence, validated requests and HTTP tests.
+- Next: interactive dashboard.
