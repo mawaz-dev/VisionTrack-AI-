@@ -153,3 +153,14 @@ python -m visiontrack analyze-zones artifacts/demo --zone center 40 0 88 80 --zo
 Compute per-frame occupancy, class breakdowns, observed entry/exit events and
 visit lengths. Compare counts with independently supplied synthetic ground-truth
 identities. [Zone definitions and limitations](docs/zones.md).
+
+## Patch 11 — C++17 processing benchmark
+
+```sh
+python -m visiontrack benchmark-cpp artifacts/demo --repeats 5 --output artifacts/native-benchmark.json
+```
+
+An independently implemented C++17 dominant-channel, four-connected detector
+must match every Python class, bounding box and component area before a timing
+result is reported. Requires g++ or clang++. Compare measured in-memory detector
+loops, not end-to-end video throughput. [Benchmark methodology](docs/benchmark.md).
