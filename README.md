@@ -111,3 +111,14 @@ perfect tracking: the deliberately strict centroid gate retains 96/96
 detections but creates 92 identity switches and only 0.041667 IDF1.
 The normal gate yields IDF1 1.0 on the controlled holdout.
 [Evaluation definitions, measured scenarios and limitations](docs/evaluation.md).
+
+## Patch 07 — SQLite experiment storage
+
+```sh
+python -m visiontrack record-run artifacts/holdout artifacts/visiontrack.sqlite
+python -m visiontrack record-run artifacts/holdout artifacts/visiontrack.sqlite --max-distance 1
+```
+
+Store verified synthetic runs, frame-level counts, observed crossing events and
+identity metrics transactionally. Repeating identical evidence is idempotent.
+[Storage contract](docs/storage.md).

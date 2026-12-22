@@ -49,6 +49,14 @@ def main(argv=None):
     score.add_argument("--model", help="Optional trained model from a different seed")
     score.add_argument("--line-x", type=int, default=64)
     score.add_argument("--output", help="Write evaluation to a fresh JSON file")
+    record = commands.add_parser("record-run", help="Store a verified synthetic experiment in SQLite")
+    record.add_argument("directory")
+    record.add_argument("database")
+    record.add_argument("--model")
+    record.add_argument("--min-area", type=int, default=8)
+    record.add_argument("--max-distance", type=int, default=16)
+    record.add_argument("--max-missed", type=int, default=2)
+    record.add_argument("--line-x", type=int, default=64)
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
@@ -58,6 +66,17 @@ def main(argv=None):
         elif args.command == "encode-video":
             from visiontrack.video import encode_video
             result = encode_video(args.directory, args.video)
+        elif args.command == "record-run":
+            import sqlite3
+            from visiontrack.storage import record_run
+            from visiontrack.model import read_model
+            try:
+                result = record_run(args.database, args.directory,
+                                    model=read_model(args.model) if args.model else None,
+                                    min_area=args.min_area, max_distance=args.max_distance,
+                                    max_missed=args.max_missed, line_x=args.line_x)
+            except sqlite3.Error as exc:
+                raise ValueError("Could not store experiment in SQLite") from exc
         elif args.command == "train-model":
             from visiontrack.model import write_model
             result = write_model(args.directory, args.model)
