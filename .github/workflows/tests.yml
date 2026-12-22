@@ -150,3 +150,25 @@ jobs:
           name: visiontrack-matched-research
           path: artifacts/research/
           if-no-files-found: error
+  source-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/source_release.py build dist/visiontrack-ai-1.0.0.zip
+      - run: python scripts/source_release.py build dist/repeat.zip
+      - run: cmp dist/visiontrack-ai-1.0.0.zip dist/repeat.zip
+      - run: python scripts/source_release.py verify dist/visiontrack-ai-1.0.0.zip --against-source
+      - run: |
+          python -m zipfile -e dist/visiontrack-ai-1.0.0.zip dist/extracted
+          cd dist/extracted/VisionTrack-AI-1.0.0
+          python -m visiontrack generate artifacts/demo --frames 12
+          python -m visiontrack verify artifacts/demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visiontrack-ai-source-1.0.0
+          path: dist/visiontrack-ai-1.0.0.zip
+          if-no-files-found: error

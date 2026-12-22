@@ -207,3 +207,14 @@ Compare the fixed and learned detectors across three held-out scene seeds
 and four brightness levels. Pooled F1, IDF1, MOTA and crossing count error
 are backed by per-sequence counts and dataset/model hashes.
 [Methodology](docs/research.md) · [Measured results](docs/research-results.md).
+
+## Patch 15 — VisionTrack AI 1.0.0 source release
+
+```sh
+python scripts/source_release.py build dist/visiontrack-ai-1.0.0.zip
+python scripts/source_release.py verify dist/visiontrack-ai-1.0.0.zip --against-source
+```
+
+Build the deterministic source ZIP and verify its exact file inventory and
+SHA-256 evidence. CI publishes the audited archive as a workflow artifact.
+[Release and standalone verification guide](docs/release.md).

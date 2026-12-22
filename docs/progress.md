@@ -16,4 +16,5 @@
 - Patch 12: end-to-end synthetic experiment bundle, verified video parity, persisted experiments, native benchmark, real annotated PNG/MP4, and SHA-256 inventory verification.
 - Patch 13: local restricted container deployment, built-in sample runs, health check, HTTP smoke and explicit binding regression test.
 - Patch 14: matched multi-seed brightness ablation with pooled detection, identity and directional count metrics, reproducible evidence and research report.
-- Next: audited source distribution.
+- Patch 15: VisionTrack AI 1.0.0 deterministic source archive, explicit allowlist, SHA-256 inventory, tamper tests and extracted-source CI smoke.
+- Roadmap complete: research prototype; no production or real-scene claim.
