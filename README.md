@@ -143,3 +143,13 @@ count errors, view the cumulative crossing chart and exact frame/event tables,
 or export the selected run's events as CSV. The responsive UI uses plain
 HTML, CSS, JavaScript and Canvas without external dependencies.
 [Dashboard guide](docs/dashboard.md).
+
+## Patch 10 — Zone occupancy and visit analytics
+
+```sh
+python -m visiontrack analyze-zones artifacts/demo --zone center 40 0 88 80 --zone full 0 0 128 80 --output artifacts/zones.json
+```
+
+Compute per-frame occupancy, class breakdowns, observed entry/exit events and
+visit lengths. Compare counts with independently supplied synthetic ground-truth
+identities. [Zone definitions and limitations](docs/zones.md).

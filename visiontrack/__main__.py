@@ -60,6 +60,13 @@ def main(argv=None):
     api = commands.add_parser("serve", help="Serve read-only analytics on local loopback")
     api.add_argument("database")
     api.add_argument("--port", type=int, default=8765)
+    zones = commands.add_parser("analyze-zones", help="Evaluate occupancy and observed zone visits")
+    zones.add_argument("directory")
+    zones.add_argument("--zone", nargs=5, action="append", metavar=("NAME", "X1", "Y1", "X2", "Y2"))
+    zones.add_argument("--min-area", type=int, default=8)
+    zones.add_argument("--max-distance", type=int, default=16)
+    zones.add_argument("--max-missed", type=int, default=2)
+    zones.add_argument("--output", help="Write zone report to a fresh JSON file")
     args = parser.parse_args(argv)
     try:
         if args.command == "generate":
@@ -92,7 +99,11 @@ def main(argv=None):
             from visiontrack.model import write_model
             result = write_model(args.directory, args.model)
         else:
-            if args.command == "evaluate-model":
+            if args.command == "analyze-zones":
+                from visiontrack.zones import analyze_zones, parse_zones
+                result = analyze_zones(args.directory, parse_zones(args.zone), min_area=args.min_area,
+                                       max_distance=args.max_distance, max_missed=args.max_missed)
+            elif args.command == "evaluate-model":
                 from visiontrack.model import evaluate_holdout, read_model
                 result = evaluate_holdout(args.directory, read_model(args.model), args.min_area)
             elif args.command == "evaluate-tracking":

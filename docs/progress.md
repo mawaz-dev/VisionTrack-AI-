@@ -11,4 +11,5 @@
 - Patch 07: transactional, idempotent SQLite persistence for verified synthetic experiments, frames, events and identity metrics.
 - Patch 08: bounded read-only loopback JSON API with paginated summaries and detailed experiment evidence, validated requests and HTTP tests.
 - Patch 09: responsive browser dashboard with paged run selection, identity KPIs, cumulative count chart, truth reconciliation, frame and event tables and CSV export.
-- Next: zone and count analytics.
+- Patch 10: half-open zone membership, class occupancy, observed entries and exits, censored visits, truth reconciliation and stress tests.
+- Next: C++ processing benchmark.
