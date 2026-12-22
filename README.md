@@ -164,3 +164,23 @@ An independently implemented C++17 dominant-channel, four-connected detector
 must match every Python class, bounding box and component area before a timing
 result is reported. Requires g++ or clang++. Compare measured in-memory detector
 loops, not end-to-end video throughput. [Benchmark methodology](docs/benchmark.md).
+
+## Patch 12 — Reproducible end-to-end demo
+
+```sh
+python -m pip install -r requirements-media.txt
+python -m visiontrack demo artifacts/complete-demo --seed 2026 --frames 48
+python -m visiontrack verify-demo artifacts/complete-demo
+python -m visiontrack serve artifacts/complete-demo/experiments.sqlite
+```
+
+The demo builds separate training and held-out datasets, evaluates the detector,
+model, identities and zone counts, verifies lossless video parity, persists two
+tracker configurations, checks the API, and measures native detector parity.
+It creates a hash-indexed bundle with a real annotated PNG and MP4 replay.
+Use `--skip-native` if no C++17 compiler is installed.
+
+![Actual annotated synthetic frame from the generated demo](docs/media/demo-preview.png)
+
+[Watch the generated 4-second annotated demo (MP4)](docs/media/demo-replay.mp4) ·
+[Reproduction guide and media provenance](docs/demo.md).

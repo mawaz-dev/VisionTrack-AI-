@@ -13,4 +13,5 @@
 - Patch 09: responsive browser dashboard with paged run selection, identity KPIs, cumulative count chart, truth reconciliation, frame and event tables and CSV export.
 - Patch 10: half-open zone membership, class occupancy, observed entries and exits, censored visits, truth reconciliation and stress tests.
 - Patch 11: independent C++17 detector, exact component parity, bounded raw inputs and reproducible in-memory timing study.
-- Next: end-to-end demo and generated media.
+- Patch 12: end-to-end synthetic experiment bundle, verified video parity, persisted experiments, native benchmark, real annotated PNG/MP4, and SHA-256 inventory verification.
+- Next: container deployment.
